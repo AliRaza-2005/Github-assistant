@@ -1,0 +1,9 @@
+# to initialze the GITHUB repo 
+Github-agent auth
+
+
+
+# to run this project 
+
+call this "Github-agent" in the terminal 
+

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "github-agent"
+version = "1.0.0"
+description = "A single-file local GitHub automation CLI agent for Git and GitHub workflows"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "requests>=2.28.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+github-agent = "github_agent:main"
+
+[tool.setuptools]
+py-modules = ["github_agent"]
+
