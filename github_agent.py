@@ -362,8 +362,15 @@ class GitManager:
                     untracked.append(line[3:].strip())
         return untracked
 
-    def commit(self, message: str) -> None:
-        self._run_git(["commit", "-m", message], check=True)
+    def commit(self, message: str) -> bool:
+        res = self._run_git(["commit", "-m", message])
+        if res.returncode == 0:
+            return True
+        out = f"{res.stdout}\n{res.stderr}".lower()
+        if "nothing to commit" in out or "working tree clean" in out:
+            return False
+        err_msg = res.stderr.strip() or res.stdout.strip() or "Git commit failed."
+        raise RuntimeError(err_msg)
 
     def push(self, remote: str = "origin", branch: str = "main") -> Tuple[bool, str, str]:
         res = self._run_git(["push", "-u", remote, branch])
@@ -934,7 +941,8 @@ class GitHubAgent:
 
         # Commit
         self.console.print("[cyan]Creating commit...[/cyan]")
-        self.git_mgr.commit(commit_msg)
+        if not self.git_mgr.commit(commit_msg):
+            self.console.print("[yellow]Notice: Nothing new to commit (working tree clean). Proceeding to push...[/yellow]")
 
         # Push
         self.console.print("[cyan]Pushing to GitHub...[/cyan]")
@@ -1033,7 +1041,8 @@ class GitHubAgent:
 
         # Commit & Push
         self.console.print("[cyan]Creating commit...[/cyan]")
-        self.git_mgr.commit(commit_msg)
+        if not self.git_mgr.commit(commit_msg):
+            self.console.print("[yellow]Notice: Nothing new to commit (working tree clean). Proceeding to push...[/yellow]")
 
         self.console.print("[cyan]Pushing to GitHub...[/cyan]")
         branch = self.git_mgr.get_current_branch()
