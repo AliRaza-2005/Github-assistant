@@ -340,6 +340,28 @@ class GitManager:
                         staged.append((status_map.get(index_status, "Staged"), filename))
         return staged
 
+    def get_unstaged_changes(self) -> List[Tuple[str, str]]:
+        res = self._run_git(["status", "--porcelain"])
+        unstaged = []
+        if res.returncode == 0:
+            for line in res.stdout.splitlines():
+                if len(line) >= 4:
+                    worktree_status = line[1]
+                    filename = line[3:].strip()
+                    if worktree_status in ("M", "D"):
+                        status_map = {"M": "Modified", "D": "Deleted"}
+                        unstaged.append((status_map.get(worktree_status, "Unstaged"), filename))
+        return unstaged
+
+    def get_untracked_files(self) -> List[str]:
+        res = self._run_git(["status", "--porcelain"])
+        untracked = []
+        if res.returncode == 0:
+            for line in res.stdout.splitlines():
+                if line.startswith("?? "):
+                    untracked.append(line[3:].strip())
+        return untracked
+
     def commit(self, message: str) -> None:
         self._run_git(["commit", "-m", message], check=True)
 
@@ -1358,3 +1380,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+# In this version you can push the files, delete, check git status and repositories 
